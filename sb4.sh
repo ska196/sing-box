@@ -30,8 +30,9 @@ LOG_FILE="$LOG_DIR/sing-box.log"
 PID_FILE="$BASE_DIR/sing-box.pid"
 ROTATOR_PID_FILE="$BASE_DIR/log-rotator.pid"
 
-LOG_MAX_BYTES=$((10 * 1024 * 1024))
-LOG_KEEP_BYTES=$((5 * 1024 * 1024))
+# A log over LOG_MAX_BYTES is cut to its last LOG_KEEP_BYTES, checked every 10 minutes.
+LOG_MAX_BYTES=$((5 * 1024 * 1024))
+LOG_KEEP_BYTES=$((5 * 1024 * 1024 / 2))
 
 CONF_FILE="$CONF_DIR/config.json"
 REALITY_PUBLIC_FILE="$CONF_DIR/reality-public.key"
@@ -499,8 +500,16 @@ rotate_logs() {
   rm -f "$LOG_FILE.tmp"
 }
 
+# The pid file outlives a reboot, and by then its pid can belong to another process:
+# kill -0 alone passed for such a pid and the rotator was never started again.
+rotator_running() {
+  _rp=$(cat "$ROTATOR_PID_FILE" 2>/dev/null) || return 1
+  case "$_rp" in ''|*[!0-9]*) return 1 ;; esac
+  [ -r "/proc/$_rp/cmdline" ] && tr '\0' ' ' < "/proc/$_rp/cmdline" | grep -q 'log-rotator'
+}
+
 start_rotator() {
-  if [ -f "$ROTATOR_PID_FILE" ] && kill -0 "$(cat "$ROTATOR_PID_FILE")" 2>/dev/null; then
+  if rotator_running; then
     return 0
   fi
   nohup sh -c '
@@ -520,10 +529,10 @@ start_rotator() {
 }
 
 stop_rotator() {
-  if [ -f "$ROTATOR_PID_FILE" ]; then
+  if rotator_running; then
     kill "$(cat "$ROTATOR_PID_FILE")" 2>/dev/null || true
-    rm -f "$ROTATOR_PID_FILE"
   fi
+  rm -f "$ROTATOR_PID_FILE"
 }
 
 stop_existing() {
@@ -600,9 +609,16 @@ export GODEBUG="disablethp=1"
 
 rotator_pid="@RPID@"
 
+# The pid file outlives a reboot, so check that its pid is still the rotator.
+rotator_running() {
+  _rp=$(cat "$rotator_pid" 2>/dev/null) || return 1
+  case "$_rp" in ''|*[!0-9]*) return 1 ;; esac
+  [ -r "/proc/$_rp/cmdline" ] && tr '\0' ' ' < "/proc/$_rp/cmdline" | grep -q 'log-rotator'
+}
+
 start_pre() {
   @TUNE@
-  if [ -f "$rotator_pid" ] && kill -0 "$(cat "$rotator_pid")" 2>/dev/null; then
+  if rotator_running; then
     return 0
   fi
   nohup sh -c '
@@ -622,10 +638,10 @@ start_pre() {
 }
 
 stop_post() {
-  if [ -f "$rotator_pid" ]; then
+  if rotator_running; then
     kill "$(cat "$rotator_pid")" 2>/dev/null
-    rm -f "$rotator_pid"
   fi
+  rm -f "$rotator_pid"
   return 0
 }
 
