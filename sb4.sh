@@ -438,6 +438,22 @@ write_config() (
     }
   ],
   "route": {
+    "rules": [
+      {
+        "network": "udp",
+        "action": "sniff",
+        "sniffer": ["quic"]
+      },
+      {
+        "protocol": "quic",
+        "action": "reject"
+      },
+      {
+        "network": "udp",
+        "port": 443,
+        "action": "reject"
+      }
+    ],
     "final": "direct",
     "default_domain_resolver": {
       "server": "dns-local",
