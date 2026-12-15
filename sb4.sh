@@ -1063,6 +1063,7 @@ clash_client_common() {
 mode: rule
 log-level: warning
 ipv6: true
+unified-delay: true
 profile:
   store-selected: true
   store-fake-ip: true
