@@ -18,7 +18,7 @@ REALITY_SHORT_ID=""
 HY2_PASSWORD=""
 SNELL_PSK=""
 
-SNI=www.tencentcloud.com
+SNI=www.cisco.com
 REALITY_DEST_PORT=443
 
 BASE_DIR="${SING_BOX_HOME:-/root/sing-box}"
@@ -92,7 +92,7 @@ Prefers IPv6 for DNS resolution, outbound domains and client links, with IPv4 fa
 Clients must have IPv6 connectivity to use the generated IPv6 server address.
 
 Always installs the latest stable sing-box release; re-running upgrades it.
-REALITY, Hysteria2 and TUIC all use www.tencentcloud.com as the SNI.
+REALITY, Hysteria2 and TUIC all use www.cisco.com as the SNI.
 Hysteria2 and TUIC use a self-signed certificate; clients skip verification.
 Re-running keeps the existing credentials; --uninstall removes them.
 
