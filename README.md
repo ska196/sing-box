@@ -10,9 +10,18 @@ Install the latest stable sing-box on Debian, Ubuntu, or Alpine. Supports system
 | Snell v5 (v4-compatible clients) | 60004/tcp |
 | Snell v6 | 60005/tcp |
 
-REALITY, Hysteria2, and TUIC all use `www.cisco.com` as the SNI. Hysteria2 and TUIC use a self-signed certificate, so clients skip certificate verification.
+REALITY, Hysteria2, and TUIC all use `www.npmjs.com` as the SNI. Hysteria2 and TUIC use a self-signed certificate, so clients skip certificate verification.
 
 ## Install
+
+In `sbXY.sh`, X is the IP version in the client links (how clients reach the server) and Y is the IP version the server prefers for outbound traffic, including the REALITY handshake. `sb.sh` is 4 and 4.
+
+| Script | Client links | Outbound |
+| --- | --- | --- |
+| `sb.sh` | IPv4 | IPv4 |
+| `sb46.sh` | IPv4 | IPv6 |
+| `sb64.sh` | IPv6 | IPv4 |
+| `sb66.sh` | IPv6 | IPv6 |
 
 ### IPv4-only host
 ```
@@ -21,12 +30,16 @@ curl -fsSL https://raw.githubusercontent.com/ska196/sing-box/main/sb.sh -o sb.sh
 
 ### IPv4 + IPv6 or IPv6-only host (recommended)
 ```
-curl -fsSL https://raw.githubusercontent.com/ska196/sing-box/main/sb6.sh -o sb6.sh && sh sb6.sh
+curl -fsSL https://raw.githubusercontent.com/ska196/sing-box/main/sb66.sh -o sb66.sh && sh sb66.sh
 ```
 
 This setup is recommended because it is less likely to be blocked.
 
+For `sb46.sh` or `sb64.sh`, put its name in place of `sb.sh` in the first command.
+
 ## Usage
+
+Run these with the script you installed with:
 
 ```sh
 sh sb.sh --show           # Show addresses, client links, and credentials

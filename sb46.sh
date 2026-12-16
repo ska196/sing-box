@@ -18,7 +18,7 @@ REALITY_SHORT_ID=""
 HY2_PASSWORD=""
 SNELL_PSK=""
 
-SNI=www.cisco.com
+SNI=www.npmjs.com
 REALITY_DEST_PORT=443
 
 BASE_DIR="${SING_BOX_HOME:-/root/sing-box}"
@@ -95,7 +95,7 @@ or an IPv6 tunnel it is not an address clients can connect to.
 SERVER=<address> ./sb46.sh [--show|--client-config] puts that address in the links instead.
 
 Always installs the latest stable sing-box release; re-running upgrades it.
-REALITY, Hysteria2 and TUIC all use www.cisco.com as the SNI.
+REALITY, Hysteria2 and TUIC all use www.npmjs.com as the SNI.
 Hysteria2 and TUIC use a self-signed certificate; clients skip verification.
 Re-running keeps the existing credentials; --uninstall removes them.
 
